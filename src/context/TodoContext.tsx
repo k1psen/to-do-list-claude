@@ -1,4 +1,4 @@
-import { createContext, useContext, useReducer, useEffect } from 'react';
+import { createContext, useReducer, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { Todo, FilterType } from '../types/todo';
 
@@ -77,10 +77,11 @@ interface TodoContextType {
   filteredTodos: Todo[];
 }
 
-const TodoContext = createContext<TodoContextType | null>(null);
+export const TodoContext = createContext<TodoContextType | null>(null);
 
 export function TodoProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(todoReducer, { todos: [], filter: 'all' });
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -94,6 +95,10 @@ export function TodoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.todos));
   }, [state.todos]);
 
@@ -117,10 +122,4 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       {children}
     </TodoContext.Provider>
   );
-}
-
-export function useTodo() {
-  const context = useContext(TodoContext);
-  if (!context) throw new Error('useTodo must be used within TodoProvider');
-  return context;
 }

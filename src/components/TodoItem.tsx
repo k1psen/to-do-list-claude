@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Todo } from '../types/todo';
-import { useTodo } from '../context/TodoContext';
+import { useTodo } from '../hooks/useTodo';
 
 export default function TodoItem({ todo }: { todo: Todo }) {
   const { toggleTodo, deleteTodo, editTodo } = useTodo();
